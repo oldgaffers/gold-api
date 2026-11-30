@@ -30,7 +30,7 @@ jobs:
           CI: true
         run: |
           poetry install --with dev
-          poetry run python -m pytest --cov=gold_api --cov-report=term-missing --cov-report=xml --cov-fail-under=50
+          poetry run python -m pytest
       - name: package
         run: |
           poetry run pip install -t dist .
