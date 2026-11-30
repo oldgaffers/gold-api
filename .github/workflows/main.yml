@@ -30,7 +30,7 @@ jobs:
           CI: true
         run: |
           poetry install --with dev
-          poetry run python -m pytest
+          poetry run pytest
       - name: package
         run: |
           poetry run pip install -t dist .
