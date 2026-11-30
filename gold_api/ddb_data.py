@@ -76,6 +76,7 @@ def partial_update(row):
 
 def put_augmented(row):
   global table
+  id = row['id']
   if 'membership' in row:
     membership = row['membership']
   else:
@@ -88,7 +89,6 @@ def put_augmented(row):
   a = [kv for kv in item.items() if kv[0] not in primary_key]
   keys = [kv[0] for kv in a]
   vals = [kv[1] for kv in a]
-  id = row['id']
   return table.update_item(
       Key={ 'id': id, 'membership': membership },
       UpdateExpression=f"SET {','.join([f'#f{i}=:var{i}' for i, k in enumerate(keys)])}",
@@ -138,7 +138,7 @@ def get_members_by_list_of_id(l):
   return len(items), mapData(items)
 
 def get_member_by_id(id):
-  items, total = get_members_by_list_of_id([id])
+  total, items = get_members_by_list_of_id([id])
   if total > 0:
     return total, items
   return None

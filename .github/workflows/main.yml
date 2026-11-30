@@ -24,9 +24,13 @@ jobs:
         with:
           poetry-version: '1.6.1'
       - name: test
+        env:
+          AWS_DEFAULT_REGION: eu-west-1
+          AWS_EC2_METADATA_DISABLED: true
+          CI: true
         run: |
           poetry install --with dev
-          poetry run python -m pytest
+          poetry run python -m pytest --cov=gold_api --cov-report=term-missing --cov-report=xml --cov-fail-under=50
       - name: package
         run: |
           poetry run pip install -t dist .

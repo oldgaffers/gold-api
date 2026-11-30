@@ -127,3 +127,57 @@ def test_add_crewing_profile_good(mock_get_member_by_id, mock_put_augmented):
     r = er.data['addCrewingProfile']
     assert r['ok']
     assert r['member'] == { 'id': 559}
+
+@patch('gold_api.api.get_members_by_list_of_memberno')
+def test_query_by_member_number(mock_get_members_by_list_of_memberno):
+    mock_get_members_by_list_of_memberno.return_value = 2, [
+        {'id': 559},
+        {'id': 560},
+    ]
+
+    result = get_schema().execute(
+        'query { members(members: [21]) { id } }',
+    )
+
+    assert result.data == {'members': [{'id': 559}, {'id': 560}]}
+    mock_get_members_by_list_of_memberno.assert_called_once_with([21])
+
+@patch('gold_api.api.get_all_members')
+def test_query_filters_sorts_and_paginates_members(mock_get_all_members):
+    mock_get_all_members.return_value = 3, [
+        {'id': 1, 'firstname': 'Alex'},
+        {'id': 3, 'firstname': 'Alex'},
+        {'id': 2, 'firstname': 'Blair'},
+    ]
+
+    result = get_schema().execute(
+        'query { members(firstname: "Alex", sortdir: "desc", after: "0", start: 1, size: 1) { id } }',
+    )
+
+    assert result.data == {'members': [{'id': 1}]}
+
+@patch('gold_api.api.add_proximity', side_effect=lambda members, lng, lat: [
+    {**member, 'proximity': 1.0} for member in members
+])
+@patch('gold_api.api.get_all_members', return_value=(1, [{'id': 559}]))
+def test_query_adds_proximity_when_coordinates_are_provided(
+    mock_get_all_members,
+    mock_add_proximity,
+):
+    result = get_schema().execute(
+        'query { members(lat: 51.5, lng: -1.2) { id proximity } }',
+    )
+
+    assert result.data == {
+        'members': [{'id': 559, 'proximity': 1.0}],
+    }
+    mock_add_proximity.assert_called_once_with([{'id': 559}], -1.2, 51.5)
+
+@patch('gold_api.api.get_member_by_id', return_value=None)
+def test_add_crewing_profile_returns_false_for_unknown_member(mock_get_member_by_id):
+    result = get_schema().execute(
+        'mutation { addCrewingProfile(id: 999, profile: {text: "crew"}) { ok } }',
+    )
+
+    assert result.data == {'addCrewingProfile': {'ok': False}}
+    mock_get_member_by_id.assert_called_once_with(999)
