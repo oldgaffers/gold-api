@@ -27,7 +27,7 @@ class Member(ObjectType):
   email = String()
   GDPR = Boolean()
   smallboats = Boolean()
-  youngermember = Boolean()
+  younger_member = Boolean()
   town = String()
   area = String()
   telephone = String()
@@ -135,4 +135,4 @@ class MyMutations(ObjectType):
   addCrewingProfile = AddCrewingProfile.Field()
 
 def get_schema():
-  return Schema(query=Query, mutation=MyMutations)
+  return Schema(query=Query, mutation=MyMutations, auto_camelcase=False)

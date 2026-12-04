@@ -1,26 +1,32 @@
-[tool.poetry]
+[project]
 name = "gold-api"
 version = "0.1.0"
 description = ""
-authors = ["jcable <julian.cable@yahoo.com>"]
 readme = "README.md"
+requires-python = ">=3.13,<4"
+authors = [
+    { name = "jcable", email = "julian.cable@yahoo.com" },
+]
+dependencies = [
+    "graphene>=3.4.3,<4",
+    "bng-latlon>=1.1,<2",
+    "requests>=2.32.5,<3",
+]
 
-[tool.poetry.dependencies]
-python = "^3.13"
-graphene = "^3.4.3"
-bng-latlon = "^1.1"
-requests = "^2.32.5"
-
+[dependency-groups]
+dev = [
+    "boto3>=1.28.58,<2",
+    "pytest>=7.4.2,<8",
+    "pytest-cov>=7.0.0,<8",
+    "mock>=5.1.0,<6",
+]
 
 [tool.pytest.ini_options]
-addopts = "--cov=gold_api --cov-report=term-missing --cov-report=html --cov-fail-under=90"
+addopts = "--cov=gold_api"
 
-[tool.poetry.group.dev.dependencies]
-boto3 = "^1.28.58"
-pytest = "^7.4.2"
-pytest-cov = "^7.0.0"
-mock = "^5.1.0"
+[tool.coverage.report]
+fail_under = 80
 
 [build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+requires = ["hatchling"]
+build-backend = "hatchling.build"

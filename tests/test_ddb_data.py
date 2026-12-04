@@ -33,7 +33,7 @@ def test_map_keys_and_data():
         'member': 21,
         'yob': 1970,
         'start': 2000,
-        'youngermember': True,
+        'younger_member': True,
         'address1': '1 High Street',
         'address2': 'Town',
         'address3': 'County',

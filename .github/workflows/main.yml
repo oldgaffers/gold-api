@@ -19,21 +19,19 @@ jobs:
         uses: actions/setup-python@v4
         with:
           python-version: '3.13'
-      - name: install poetry
-        uses: abatilo/actions-poetry@v2
-        with:
-          poetry-version: '1.6.1'
+      - name: install uv
+        uses: astral-sh/setup-uv@v6
       - name: test
         env:
           AWS_DEFAULT_REGION: eu-west-1
           AWS_EC2_METADATA_DISABLED: true
           CI: true
         run: |
-          poetry install --with dev
-          poetry run pytest
+          uv sync --locked --dev
+          uv run pytest
       - name: package
         run: |
-          poetry run pip install -t dist .
+          uv pip install --system --target dist .
           cd dist
           zip -r ../lambda.zip * --exclude gold_api\*
           cd gold_api

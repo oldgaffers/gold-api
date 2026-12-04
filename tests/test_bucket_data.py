@@ -23,7 +23,7 @@ test_member = {
         'member': 0,
         'GDPR': False,
         'smallboats': False,
-        'youngermember': False,
+        'younger_member': False,
         'status': '',
         'telephone': '',
         'mobile': '',
