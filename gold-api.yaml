@@ -6,14 +6,14 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       Description: GraphQL API for accessing OGA Member Data.  
-      FunctionName: gold-api-v2    
+      FunctionName: gold-api 
       InlineCode: >-
         def lambda_handler(event, context):
           print('Checking {} at {}...'.format(SITE, event['time']))
       MemorySize: 10240
       Timeout: 600
       Handler: lambda_function.lambda_handler
-      Runtime: python3.13
+      Runtime: python3.15
       Architectures:
         - arm64
       EphemeralStorage:
