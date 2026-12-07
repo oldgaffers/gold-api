@@ -18,21 +18,10 @@ def get_claims(event):
     return authorizer['jwt']['claims']
   return authorizer['claims']
 
-def get_user(event):
-  claims = get_claims(event)
-  auth = event['headers']['authorization']
-  aud = claims['aud'].replace('[','').replace(']','').split(' ')
-  ui = next((url for url in aud if 'userinfo' in url), None)
-  req = urllib.request.Request(ui, headers={'authorization': auth})
-  with urllib.request.urlopen(req) as response:
-    user = json.loads(response.read())
-  return user
-
 def lambda_handler(event, context):
   # print(json.dumps(event))
   claims = {}
   if 'headers' in event:
-    user = get_user(event)
     claims = get_claims(event)
   if 'body' in event and event['body'] is not None:
     body = json.loads(event['body'])
