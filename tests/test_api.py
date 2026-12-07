@@ -171,6 +171,7 @@ def test_query_adds_proximity_when_coordinates_are_provided(
 ):
     result = get_schema().execute(
         'query { members(lat: 51.5, lng: -1.2) { id proximity } }',
+        context_value={'https://oga.org.uk/roles': '[member]'},
     )
 
     assert result.data == {
