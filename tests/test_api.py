@@ -1,4 +1,4 @@
-import os
+miimport os
 import sys
 from mock import patch
 sys.path.append(os.getcwd()+'/gold_api')
@@ -140,6 +140,7 @@ def test_query_by_member_number(mock_get_members_by_list_of_memberno):
 
     result = get_schema().execute(
         'query { members(members: [21]) { id } }',
+        context_value={'https://oga.org.uk/roles': '[member]'},
     )
 
     assert result.data == {'members': [{'id': 559}, {'id': 560}]}
