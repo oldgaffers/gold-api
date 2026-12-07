@@ -20,6 +20,7 @@ def test_lambda_graphql_request(mock_schema):
     assert '"id": 559' in response['body']
     mock_schema.execute.assert_called_once_with(
         'query { members(ids: [559]) { id }}',
+        context_value={},
     )
 
 @patch('gold_api.lambda_function.schema')
