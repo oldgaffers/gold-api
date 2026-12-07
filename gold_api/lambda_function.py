@@ -18,6 +18,7 @@ def get_user(event):
     claims = authorizer['jwt']['claims']
   else:
     claims = authorizer['claims']
+  print('aud', claims['aud'])
   aud = claims['aud'].replace('[','').replace(']','').split(' ')
   ui = next((url for url in aud if 'userinfo' in url), None)
   req = urllib.request.Request(ui, headers={'authorization': auth})
