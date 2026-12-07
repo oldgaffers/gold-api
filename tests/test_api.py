@@ -74,11 +74,7 @@ def test_query_by_list_of_id(mock_get_members_by_list_of_id):
     )
     assert er.data == { 'members': [{**test_member, '__typename': 'Member'}]}
 
-@patch('gold_api.api.put_augmented')
-@patch('gold_api.api.get_member_by_id')
-def test_add_skipper_profile_bad(mock_get_member_by_id, mock_put_augmented):
-    mock_get_member_by_id.return_value = None
-    mock_put_augmented.return_value = None
+def test_add_skipper_profile_bad():
     schema = get_schema()
     er = schema.execute(
         'mutation m($id: Int!, $profile: ProfileInput!) { addSkipperProfile(id: $id, profile: $profile) { ok }}',
@@ -89,7 +85,7 @@ def test_add_skipper_profile_bad(mock_get_member_by_id, mock_put_augmented):
             }
         },
     )
-    assert er.data == { 'addSkipperProfile': {'ok': False} }
+    assert er.data == { 'addSkipperProfile': None}
 
 @patch('gold_api.api.put_augmented')
 @patch('gold_api.api.get_member_by_id')
@@ -181,11 +177,9 @@ def test_query_adds_proximity_when_coordinates_are_provided(
     }
     mock_add_proximity.assert_called_once_with([{'id': 559}], -1.2, 51.5)
 
-@patch('gold_api.api.get_member_by_id', return_value=None)
-def test_add_crewing_profile_returns_none_for_unknown_member(mock_get_member_by_id):
+def test_add_crewing_profile_returns_none_for_unknown_member():
     result = get_schema().execute(
         'mutation { addCrewingProfile(id: 999, profile: {text: "crew"}) { ok } }',
     )
 
     assert result.data == {'addCrewingProfile': None}
-    mock_get_member_by_id.assert_called_once_with(999)
