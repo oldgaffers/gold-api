@@ -20,6 +20,7 @@ def get_claims(event):
 
 def get_user(event):
   claims = get_claims(event)
+  auth = event['headers']['authorization']
   aud = claims['aud'].replace('[','').replace(']','').split(' ')
   ui = next((url for url in aud if 'userinfo' in url), None)
   req = urllib.request.Request(ui, headers={'authorization': auth})
