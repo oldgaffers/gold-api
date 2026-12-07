@@ -79,6 +79,7 @@ class Query(ObjectType):
       sortdir=String(),
     )
 
+    @member_required
     def resolve_total(root, info, **args):
       return get_total()
 
@@ -115,6 +116,7 @@ class AddSkipperProfile(Mutation):
     ok = Boolean()
     member = Field(lambda: Member)
 
+    @member_required
     def mutate(self, info, id, profile):
       # print('skipper mutate', id, profile)
       member = get_member_by_id(id)
@@ -133,6 +135,7 @@ class AddCrewingProfile(Mutation):
     ok = Boolean()
     member = Field(lambda: Member)
 
+    @member_required
     def mutate(self, info, id, profile):
       member = get_member_by_id(id)
       if member is None:
