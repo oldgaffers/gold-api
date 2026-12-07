@@ -49,6 +49,7 @@ def test_get_count(mock_get_total, mock_add_proximity, mock_get_all_members, moc
         variables={
             'id': 559,
         },
+        context_value={'https://oga.org.uk/roles': '[member]'},
     )
     assert er.data == {'members': [{'id': 559}], 'total': 1}
 
@@ -61,6 +62,7 @@ def test_query_by_list_of_id(mock_get_members_by_list_of_id):
         variables={
             'ids': [559],
         },
+        context_value={'https://oga.org.uk/roles': '[member]'},
     )
     assert er.data == { 'members': [{ 'id': 559 }]}    
     er = schema.execute(
@@ -68,6 +70,7 @@ def test_query_by_list_of_id(mock_get_members_by_list_of_id):
         variables={
             'ids': [559],
         },
+        context_value={'https://oga.org.uk/roles': '[member]'},
     )
     assert er.data == { 'members': [{**test_member, '__typename': 'Member'}]}
 
@@ -152,6 +155,7 @@ def test_query_filters_sorts_and_paginates_members(mock_get_all_members):
 
     result = get_schema().execute(
         'query { members(firstname: "Alex", sortdir: "desc", after: "0", start: 1, size: 1) { id } }',
+        context_value={'https://oga.org.uk/roles': '[member]'},
     )
 
     assert result.data == {'members': [{'id': 1}]}
