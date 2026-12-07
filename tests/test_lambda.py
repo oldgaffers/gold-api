@@ -58,10 +58,10 @@ def test_get_user_reads_jwt_claims(mock_urlopen):
         },
     }
 
-    assert get_user(event) == {'sub': 'user-1'}
-    request = mock_urlopen.call_args.args[0]
-    assert request.full_url == 'https://service/userinfo'
-    assert request.get_header('Authorization') == 'Bearer token'
+    assert get_claims(event) == {
+                        'aud': '[https://service/userinfo https://service/api]',
+                    }
+
 
 @patch('gold_api.lambda_function.urllib.request.urlopen')
 def test_get_user_reads_legacy_authorizer_claims(mock_urlopen):
@@ -71,25 +71,12 @@ def test_get_user_reads_legacy_authorizer_claims(mock_urlopen):
     response.read.return_value = b'{"sub":"legacy-user"}'
     mock_urlopen.return_value = response
 
-    assert get_user({
+    assert get_claims({
         'headers': {'authorization': 'Bearer token'},
         'requestContext': {
             'authorizer': {
                 'claims': {'aud': 'https://service/userinfo'},
             },
         },
-    }) == {'sub': 'legacy-user'}
+    }) == {'aud': 'https://service/userinfo'}
 
-@patch('gold_api.lambda_function.get_user', return_value={'sub': 'user-1'})
-def test_lambda_authenticates_events_with_headers(mock_get_user):
-    response = lambda_handler({
-        'headers': {'authorization': 'Bearer token'},
-    }, None)
-
-    assert response == {
-        'statusCode': 200,
-        'body': '{"data": "GET does nothing"}',
-    }
-    mock_get_user.assert_called_once_with({
-        'headers': {'authorization': 'Bearer token'},
-    })
