@@ -105,6 +105,7 @@ def test_add_skipper_profile_good(mock_get_member_by_id, mock_put_augmented):
                 'text': 'a grumpy skipper',
             }
         },
+        context_value={'https://oga.org.uk/roles': '[member]'},
     )
     assert er.data is not None
     r = er.data['addSkipperProfile']
@@ -125,6 +126,7 @@ def test_add_crewing_profile_good(mock_get_member_by_id, mock_put_augmented):
                 'text': 'a grumpy crew member',
             }
         },
+        context_value={'https://oga.org.uk/roles': '[member]'},
     )
     assert er.data is not None
     r = er.data['addCrewingProfile']
@@ -180,10 +182,10 @@ def test_query_adds_proximity_when_coordinates_are_provided(
     mock_add_proximity.assert_called_once_with([{'id': 559}], -1.2, 51.5)
 
 @patch('gold_api.api.get_member_by_id', return_value=None)
-def test_add_crewing_profile_returns_false_for_unknown_member(mock_get_member_by_id):
+def test_add_crewing_profile_returns_none_for_unknown_member(mock_get_member_by_id):
     result = get_schema().execute(
         'mutation { addCrewingProfile(id: 999, profile: {text: "crew"}) { ok } }',
     )
 
-    assert result.data == {'addCrewingProfile': {'ok': False}}
+    assert result.data == {'addCrewingProfile': None}
     mock_get_member_by_id.assert_called_once_with(999)
