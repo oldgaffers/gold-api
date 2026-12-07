@@ -11,33 +11,34 @@ if os.environ.get('CI', 'false') != 'true':
   geo.init()
   ddb_data.init()
 
-def get_user(event):
+def get_claims(event):
   auth = event['headers']['authorization']
   authorizer = event['requestContext']['authorizer']
   if 'jwt' in authorizer:
-    claims = authorizer['jwt']['claims']
-  else:
-    claims = authorizer['claims']
-  # print('aud', claims['aud'])
+    return authorizer['jwt']['claims']
+  return authorizer['claims']
+
+def get_user(event):
+  claims = get_claims(event)
   aud = claims['aud'].replace('[','').replace(']','').split(' ')
   ui = next((url for url in aud if 'userinfo' in url), None)
   req = urllib.request.Request(ui, headers={'authorization': auth})
   with urllib.request.urlopen(req) as response:
     user = json.loads(response.read())
-  # print(claims)
-  # print(user)
   return user
 
 def lambda_handler(event, context):
   # print(json.dumps(event))
+  claims = {}
   if 'headers' in event:
     user = get_user(event)
+    claims = get_claims(event)
   if 'body' in event and event['body'] is not None:
     body = json.loads(event['body'])
     if 'variables' in body:
-      result = schema.execute(body['query'], variables=body['variables'])
+      result = schema.execute(body['query'], variables=body['variables'], context_value=claims)
     else:
-      result = schema.execute(body['query'])
+      result = schema.execute(body['query'], context_value=claims)
     return {
         'statusCode': 200,
         'headers': {
