@@ -1,4 +1,4 @@
-miimport os
+import os
 import sys
 from mock import patch
 sys.path.append(os.getcwd()+'/gold_api')
