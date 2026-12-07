@@ -7,6 +7,17 @@ from ddb_data import put_augmented, get_total
 from ddb_data import get_all_members, get_members_by_list_of_memberno, get_members_by_list_of_id, get_member_by_id
 from geo import add_proximity
 
+from graphql import GraphQLError
+
+def member_required(func):
+    @wraps(func)
+    def wrapper(self, info, *args, **kwargs):
+        roles = info.context.get("https://oga.org.uk/roles")
+        if not roles or 'member' not in roles:
+            raise GraphQLError("You must be a member to perform this action.")
+        return func(self, info, *args, **kwargs)
+    return wrapper
+
 class ProfileInput(InputObjectType):
   text = String()
   pictures = List(String)
@@ -71,6 +82,7 @@ class Query(ObjectType):
     def resolve_total(root, info, **args):
       return get_total()
 
+    @member_required
     def resolve_members(root, info, **args):
       k = list(args.keys())
       start = args.get('start', 0)
