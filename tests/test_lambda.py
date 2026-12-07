@@ -35,6 +35,7 @@ def test_lambda_graphql_request_with_variables(mock_schema):
     mock_schema.execute.assert_called_once_with(
         'query($ids: [Int]!) { members(ids: $ids) { id }}',
         variables={'ids': [559]},
+        context_value={},
     )
 
 @patch('gold_api.lambda_function.urllib.request.urlopen')
