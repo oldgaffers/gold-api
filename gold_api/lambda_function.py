@@ -18,14 +18,14 @@ def get_user(event):
     claims = authorizer['jwt']['claims']
   else:
     claims = authorizer['claims']
-  print('aud', claims['aud'])
+  # print('aud', claims['aud'])
   aud = claims['aud'].replace('[','').replace(']','').split(' ')
   ui = next((url for url in aud if 'userinfo' in url), None)
   req = urllib.request.Request(ui, headers={'authorization': auth})
   with urllib.request.urlopen(req) as response:
     user = json.loads(response.read())
-  print(claims)
-  print(user)
+  # print(claims)
+  # print(user)
   return user
 
 def lambda_handler(event, context):
