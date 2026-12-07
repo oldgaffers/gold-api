@@ -1,13 +1,13 @@
+from functools import wraps
 from graphene.types.scalars import Boolean
 from graphene import (
   Field, Float, Int, InputObjectType, List, 
   Mutation, ObjectType, String, Schema
 )
+from graphql import GraphQLError
 from ddb_data import put_augmented, get_total
 from ddb_data import get_all_members, get_members_by_list_of_memberno, get_members_by_list_of_id, get_member_by_id
 from geo import add_proximity
-
-from graphql import GraphQLError
 
 def member_required(func):
     @wraps(func)
