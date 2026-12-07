@@ -2,7 +2,7 @@ import os
 import sys
 from mock import Mock, patch
 sys.path.append(os.getcwd()+'/gold_api')
-from gold_api.lambda_function import get_user, lambda_handler
+from gold_api.lambda_function import get_claims, lambda_handler
 
 @patch('gold_api.api.get_schema')
 def test_get_members_by_list_of_id(mock_get_schema):
