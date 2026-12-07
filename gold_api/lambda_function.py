@@ -24,6 +24,8 @@ def get_user(event):
   req = urllib.request.Request(ui, headers={'authorization': auth})
   with urllib.request.urlopen(req) as response:
     user = json.loads(response.read())
+  print(claims)
+  print(user)
   return user
 
 def lambda_handler(event, context):
