@@ -58,7 +58,6 @@ def test_init(mock_resource):
 def test_partial_update_maps_fields(mock_table):
     ddb_data.partial_update({
         'id': 559,
-        'membership': 21,
         'year_joined': 2000,
         'town': 'Town',
     })
