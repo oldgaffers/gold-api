@@ -57,7 +57,7 @@ def test_init(mock_resource):
 @patch('gold_api.ddb_data.table')
 def test_partial_update_maps_fields(mock_table):
     ddb_data.partial_update({
-        'ID': 559,
+        'id': 559,
         'membership': 21,
         'year_joined': 2000,
         'town': 'Town',
@@ -97,7 +97,7 @@ def test_put_augmented_scans_when_membership_is_missing(mock_table):
     }
     mock_table.update_item.return_value = {'Attributes': {'town': 'Town'}}
 
-    result = ddb_data.put_augmented({'ID': 559, 'town': 'Town'})
+    result = ddb_data.put_augmented({'id': 559, 'town': 'Town'})
 
     assert result == {'Attributes': {'town': 'Town'}}
     mock_table.scan.assert_called_once()
