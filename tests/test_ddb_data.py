@@ -50,7 +50,7 @@ def test_init(mock_resource):
     ddb_data.init()
 
     mock_resource.assert_called_once_with('dynamodb')
-    mock_resource.return_value.Table.assert_called_once_with('members')
+    mock_resource.return_value.Table.assert_called_once_with('member_members')
     assert ddb_data.table is table
 
 
