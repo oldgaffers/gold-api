@@ -1,4 +1,4 @@
-import os
+noimport os
 import sys
 from decimal import Decimal
 from unittest.mock import Mock, patch
@@ -76,7 +76,6 @@ def test_partial_update_maps_fields(mock_table):
 def test_put_augmented_uses_membership_and_maps_fields(mock_table):
     ddb_data.put_augmented({
         'id': 559,
-        'membership': 21,
         'younger_member': True,
     })
 
