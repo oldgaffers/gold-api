@@ -196,5 +196,5 @@ def test_member_accessors_and_location_update(mock_table):
     )
 
     assert mock_table.update_item.call_args.kwargs['Key'] == {
-        'id': 559,
+        'ID': 559,
     }
