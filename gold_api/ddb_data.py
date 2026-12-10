@@ -138,7 +138,7 @@ def get_members_by_list_of_id(l):
 def get_member_by_id(id):
   total, items = get_members_by_list_of_id([id])
   if total > 0:
-    return total, items
+    return total, mapData(items)
   return None
 
 def geoval(f):
