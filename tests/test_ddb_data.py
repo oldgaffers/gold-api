@@ -18,7 +18,7 @@ def test_decimal_encoder_and_value_conversion():
 
 def test_map_keys_and_data():
     row = {
-        'id': 559,
+        'ID': Decimal(559),
         'membership': Decimal('21'),
         'year_of_birth': Decimal('1970'),
         'year_joined': Decimal('2000'),
@@ -57,7 +57,7 @@ def test_init(mock_resource):
 @patch('gold_api.ddb_data.table')
 def test_partial_update_maps_fields(mock_table):
     ddb_data.partial_update({
-        'ID': 559,
+        'id': 559,
         'membership': 21,
         'year_joined': 2000,
         'town': 'Town',
