@@ -18,7 +18,7 @@ def test_decimal_encoder_and_value_conversion():
 
 def test_map_keys_and_data():
     row = {
-        'ID': 559,
+        'id': 559,
         'membership': Decimal('21'),
         'year_of_birth': Decimal('1970'),
         'year_joined': Decimal('2000'),
