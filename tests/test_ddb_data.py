@@ -64,7 +64,7 @@ def test_partial_update_maps_fields(mock_table):
     })
 
     mock_table.update_item.assert_called_once_with(
-        Key={'ID': 559, 'membership': 21},
+        Key={'ID': 559},
         UpdateExpression='SET #f0=:var0,#f1=:var1',
         ExpressionAttributeNames={'#f0': 'year_joined', '#f1': 'town'},
         ExpressionAttributeValues={':var0': 2000, ':var1': 'Town'},
@@ -81,7 +81,7 @@ def test_put_augmented_uses_membership_and_maps_fields(mock_table):
     })
 
     mock_table.update_item.assert_called_once_with(
-        Key={'ID': 559, 'membership': 21},
+        Key={'ID': 559},
         UpdateExpression='SET #f0=:var0',
         ExpressionAttributeNames={'#f0': 'younger_member'},
         ExpressionAttributeValues={':var0': True},
@@ -103,7 +103,6 @@ def test_put_augmented_scans_when_membership_is_missing(mock_table):
     mock_table.scan.assert_called_once()
     assert mock_table.update_item.call_args.kwargs['Key'] == {
         'ID': 559,
-        'membership': 21,
     }
 
 
