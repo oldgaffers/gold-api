@@ -132,7 +132,7 @@ def get_members_by_list_of_memberno(l):
 
 def get_members_by_list_of_id(l):
   items, total = queryOrScan()
-  items = [item for item in items if item['id'] in l]
+  items = [item for item in items if item['ID'] in l]
   return len(items), mapData(items)
 
 def get_member_by_id(id):
