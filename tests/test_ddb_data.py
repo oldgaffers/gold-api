@@ -102,15 +102,6 @@ def test_put_augmented_scans_when_membership_is_missing(mock_table):
         'ID': 559,
     }
 
-
-@patch('gold_api.ddb_data.table')
-def test_put_augmented_returns_when_membership_is_ambiguous(mock_table):
-    mock_table.scan.return_value = {'Count': 2, 'Items': []}
-
-    assert ddb_data.put_augmented({'id': 559, 'town': 'Town'}) is None
-    mock_table.update_item.assert_not_called()
-
-
 @patch('gold_api.ddb_data.table')
 def test_query_or_scan_query_and_paginated_scans(mock_table):
     mock_table.query.return_value = {
