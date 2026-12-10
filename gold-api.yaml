@@ -26,7 +26,7 @@ Resources:
         - S3CrudPolicy:
             BucketName: boatregister
         - DynamoDBCrudPolicy:
-            TableName: members
+            TableName: member_members
         - SSMParameterReadPolicy:
             ParameterName: OS/API_KEY       
         - SSMParameterReadPolicy:
