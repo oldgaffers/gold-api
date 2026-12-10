@@ -75,16 +75,8 @@ def partial_update(row):
 def put_augmented(row):
   global table
   id = row['id']
-  if 'membership' in row:
-    membership = row['membership']
-  else:
-    r = table.scan(FilterExpression=Attr('ID').eq(id), ProjectionExpression='membership')
-    if r['Count'] != 1:
-      return
-    membership = r['Items'][0]['membership']
-  primary_key = ['ID']
   item = {keymap.get(k, k.lower().replace(' ', '_').replace(':', '')):v for (k,v) in row.items()}
-  a = [kv for kv in item.items() if kv[0] not in primary_key]
+  a = [kv for kv in item.items() if kv[0] != 'id']
   keys = [kv[0] for kv in a]
   vals = [kv[1] for kv in a]
   return table.update_item(
