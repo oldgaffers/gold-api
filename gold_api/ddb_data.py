@@ -83,13 +83,13 @@ def put_augmented(row):
     if r['Count'] != 1:
       return
     membership = r['Items'][0]['membership']
-  primary_key = ['ID','membership']
+  primary_key = ['ID']
   item = {keymap.get(k, k.lower().replace(' ', '_').replace(':', '')):v for (k,v) in row.items()}
   a = [kv for kv in item.items() if kv[0] not in primary_key]
   keys = [kv[0] for kv in a]
   vals = [kv[1] for kv in a]
   return table.update_item(
-      Key={ 'ID': id, 'membership': membership },
+      Key={ 'ID': id },
       UpdateExpression=f"SET {','.join([f'#f{i}=:var{i}' for i, k in enumerate(keys)])}",
       ExpressionAttributeNames={f'#f{i}':k for i,k in enumerate(keys)},
       ExpressionAttributeValues={f':var{i}':v for i,v in enumerate(vals)},
