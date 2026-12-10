@@ -60,9 +60,8 @@ def mapData(data):
 
 def partial_update(row):
     global table
-    primary_key = ['ID']
     item = {keymap.get(k, k.lower().replace(' ', '_').replace(':', '')):v for (k,v) in row.items()}
-    a = [kv for kv in item.items() if kv[0] not in primary_key]
+    a = [kv for kv in item.items() if kv[0] != 'id']
     keys = [kv[0] for kv in a]
     vals = [kv[1] for kv in a]
     return table.update_item(
