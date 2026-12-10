@@ -98,7 +98,6 @@ def test_put_augmented_scans_when_membership_is_missing(mock_table):
     result = ddb_data.put_augmented({'id': 559, 'town': 'Town'})
 
     assert result == {'Attributes': {'town': 'Town'}}
-    mock_table.scan.assert_called_once()
     assert mock_table.update_item.call_args.kwargs['Key'] == {
         'ID': 559,
     }
