@@ -22,7 +22,7 @@ table = None
 def init():
   global dynamodb, table
   dynamodb = boto3.resource('dynamodb')
-  table = dynamodb.Table('members')
+  table = dynamodb.Table('member_members')
 
 def mapValue(k, v):
   try:
@@ -40,10 +40,12 @@ def mapValue(k, v):
 def mapKey(k):
   if k == 'membership':
     return 'member'
-  elif k == 'year of birth':
+  elif k == 'year_of_birth':
     return 'yob'
-  elif k == 'year joined':
+  elif k == 'year_joined':
     return 'start'
+  elif k == 'ID':
+    return 'id'
   return k
 
 def a(row):
@@ -58,13 +60,13 @@ def mapData(data):
 
 def partial_update(row):
     global table
-    primary_key = ['id','membership']
+    primary_key = ['ID','membership']
     item = {keymap.get(k, k.lower().replace(' ', '_').replace(':', '')):v for (k,v) in row.items()}
     a = [kv for kv in item.items() if kv[0] not in primary_key]
     keys = [kv[0] for kv in a]
     vals = [kv[1] for kv in a]
     return table.update_item(
-        Key={ 'id':item['id'], 'membership':item['membership'] },
+        Key={ 'ID': item['ID'], 'membership': item['membership'] },
         UpdateExpression=f"SET {','.join([f'#f{i}=:var{i}' for i, k in enumerate(keys)])}",
         ExpressionAttributeNames={f'#f{i}':k for i,k in enumerate(keys)},
         ExpressionAttributeValues={f':var{i}':v for i,v in enumerate(vals)},
@@ -73,21 +75,21 @@ def partial_update(row):
 
 def put_augmented(row):
   global table
-  id = row['id']
+  id = row['ID']
   if 'membership' in row:
     membership = row['membership']
   else:
-    r = table.scan(FilterExpression=Attr('id').eq(id), ProjectionExpression='membership')
+    r = table.scan(FilterExpression=Attr('ID').eq(id), ProjectionExpression='membership')
     if r['Count'] != 1:
       return
     membership = r['Items'][0]['membership']
-  primary_key = ['id','membership']
+  primary_key = ['ID','membership']
   item = {keymap.get(k, k.lower().replace(' ', '_').replace(':', '')):v for (k,v) in row.items()}
   a = [kv for kv in item.items() if kv[0] not in primary_key]
   keys = [kv[0] for kv in a]
   vals = [kv[1] for kv in a]
   return table.update_item(
-      Key={ 'id': id, 'membership': membership },
+      Key={ 'ID': id, 'membership': membership },
       UpdateExpression=f"SET {','.join([f'#f{i}=:var{i}' for i, k in enumerate(keys)])}",
       ExpressionAttributeNames={f'#f{i}':k for i,k in enumerate(keys)},
       ExpressionAttributeValues={f':var{i}':v for i,v in enumerate(vals)},
@@ -147,4 +149,4 @@ def add_location(item, loc):
   lat = geoval(loc['lat'])
   lng = geoval(loc['lng'])
   membership = item.get('membership', item.get('member', None))
-  partial_update({ 'id': item['id'], 'membership': membership, 'lat': lat, 'lng': lng })
+  partial_update({ 'ID': item['id'], 'membership': membership, 'lat': lat, 'lng': lng })
