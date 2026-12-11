@@ -23,14 +23,8 @@ Resources:
         MaximumRetryAttempts: 2
       PackageType: Zip
       Policies:
-        - S3CrudPolicy:
-            BucketName: boatregister
         - DynamoDBCrudPolicy:
             TableName: member_members
-        - SSMParameterReadPolicy:
-            ParameterName: OS/API_KEY       
-        - SSMParameterReadPolicy:
-            ParameterName: GOOGLE/GEO_API_KEY
       RecursiveLoop: Terminate
       SnapStart:
         ApplyOn: None
