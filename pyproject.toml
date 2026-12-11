@@ -9,8 +9,6 @@ authors = [
 ]
 dependencies = [
     "graphene>=3.4.3,<4",
-    "bng-latlon>=1.1,<2",
-    "requests>=2.32.5,<3",
 ]
 
 [dependency-groups]
@@ -25,7 +23,7 @@ dev = [
 addopts = "--cov=gold_api"
 
 [tool.coverage.report]
-fail_under = 80
+fail_under = 95
 
 [build-system]
 requires = ["hatchling"]

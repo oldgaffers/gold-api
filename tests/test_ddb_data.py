@@ -34,9 +34,6 @@ def test_map_keys_and_data():
         'yob': 1970,
         'start': 2000,
         'younger_member': True,
-        'address1': '1 High Street',
-        'address2': 'Town',
-        'address3': 'County',
         'address': ['1 High Street', 'Town', 'County'],
     }]
     assert ddb_data.mapKey('other') == 'other'
@@ -129,8 +126,7 @@ def test_query_or_scan_query_and_paginated_scans(mock_table):
 
 @patch('gold_api.ddb_data.table')
 def test_member_accessors_and_location_update(mock_table):
-    mock_table.scan.return_value = {
-        'Items': [
+    members = [
             {
                 'ID': 559,
                 'membership': 21,
@@ -145,41 +141,41 @@ def test_member_accessors_and_location_update(mock_table):
                 'address2': '',
                 'address3': '',
             },
-        ],
+        ]
+    mock_table.scan.return_value = {
+        'Items': members,
         'ScannedCount': 2,
     }
     mock_table.query.return_value = {
-        'Items': [{
-            'ID': 559,
-            'membership': 21,
-            'address1': '',
-            'address2': '',
-            'address3': '',
-        }],
+        'Items': [members[0]],
         'ScannedCount': 2,
     }
 
     assert ddb_data.get_total() == mock_table.item_count
     assert ddb_data.get_all_members() == (2, [
         {
-            'id': 559, 'member': 21, 'address1': '', 'address2': '',
-            'address3': '', 'address': ['', '', ''],
+            'id': 559, 'member': 21, 'address': ['', '', ''],
         },
         {
-            'id': 560, 'member': 22, 'address1': '', 'address2': '',
-            'address3': '', 'address': ['', '', ''],
+            'id': 560, 'member': 22, 'address': ['', '', ''],
         },
     ])
     assert ddb_data.get_members_by_list_of_memberno([21])[0] == 2
+    mock_table.query.return_value = {
+        'Items': [members[1]],
+        'ScannedCount': 2,
+    }
     assert ddb_data.get_members_by_list_of_id([560]) == (1, [
         {
-            'id': 560, 'member': 22, 'address1': '', 'address2': '',
-            'address3': '', 'address': ['', '', ''],
+            'id': 560, 'member': 22, 'address': ['', '', ''],
         },
     ])
     assert ddb_data.get_member_by_id(560)[0] == 1
+    mock_table.query.return_value = {
+        'Items': [],
+        'ScannedCount': 2,
+    }
     assert ddb_data.get_member_by_id(999) is None
-
     ddb_data.add_location(
         {'id': 559, 'member': 21},
         {'lat': 51.123456, 'lng': -1.123456},

@@ -8,7 +8,6 @@ import ddb_data
 schema = get_schema()
 
 if os.environ.get('CI', 'false') != 'true':
-  geo.init()
   ddb_data.init()
 
 def get_claims(event):
