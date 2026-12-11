@@ -59,24 +59,9 @@ def mapData(data):
   return [{mapKey(k):mapValue(k, v) for (k,v) in a(row).items()} for row in data]
 
 def partial_update(row):
-    global table
-    item = {keymap.get(k, k.lower().replace(' ', '_').replace(':', '')):v for (k,v) in row.items()}
-    a = [kv for kv in item.items() if kv[0] != 'id']
-    keys = [kv[0] for kv in a]
-    vals = [kv[1] for kv in a]
-    return table.update_item(
-        Key={ 'ID': item['id'] },
-        UpdateExpression=f"SET {','.join([f'#f{i}=:var{i}' for i, k in enumerate(keys)])}",
-        ExpressionAttributeNames={f'#f{i}':k for i,k in enumerate(keys)},
-        ExpressionAttributeValues={f':var{i}':v for i,v in enumerate(vals)},
-        ReturnValues="UPDATED_NEW"
-    )
-
-def put_augmented(row):
   global table
   id = row['id']
-  item = {keymap.get(k, k.lower().replace(' ', '_').replace(':', '')):v for (k,v) in row.items()}
-  a = [kv for kv in item.items() if kv[0] != 'id']
+  a = [kv for kv in row.items() if kv[0] != 'id']
   keys = [kv[0] for kv in a]
   vals = [kv[1] for kv in a]
   return table.update_item(

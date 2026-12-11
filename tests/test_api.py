@@ -87,11 +87,11 @@ def test_add_skipper_profile_bad():
     )
     assert er.data == { 'addSkipperProfile': None}
 
-@patch('gold_api.api.put_augmented')
+@patch('gold_api.api.partial_update')
 @patch('gold_api.api.get_member_by_id')
-def test_add_skipper_profile_good(mock_get_member_by_id, mock_put_augmented):
+def test_add_skipper_profile_good(mock_get_member_by_id, mock_partial_update):
     mock_get_member_by_id.return_value = { 'id': 559 }
-    mock_put_augmented.return_value = None
+    mock_partial_update.return_value = None
     schema = get_schema()
     er = schema.execute(
         'mutation m($id: Int!, $profile: ProfileInput!) { addSkipperProfile(id: $id, profile: $profile) { ok, member { id } }}',
@@ -108,11 +108,11 @@ def test_add_skipper_profile_good(mock_get_member_by_id, mock_put_augmented):
     assert r['ok']
     assert r['member'] == { 'id': 559}
 
-@patch('gold_api.api.put_augmented')
+@patch('gold_api.api.partial_update')
 @patch('gold_api.api.get_member_by_id')
-def test_add_crewing_profile_good(mock_get_member_by_id, mock_put_augmented):
+def test_add_crewing_profile_good(mock_get_member_by_id, mock_partial_update):
     mock_get_member_by_id.return_value = { 'id': 559 }
-    mock_put_augmented.return_value = None
+    mock_partial_update.return_value = None
     schema = get_schema()
     er = schema.execute(
         'mutation m($id: Int!, $profile: ProfileInput!) { addCrewingProfile(id: $id, profile: $profile) { ok, member { id } }}',

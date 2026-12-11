@@ -5,7 +5,7 @@ from graphene import (
   Mutation, ObjectType, String, Schema
 )
 from graphql import GraphQLError
-from ddb_data import put_augmented, get_total
+from ddb_data import partial_update, get_total
 from ddb_data import get_all_members, get_members_by_list_of_memberno, get_members_by_list_of_id, get_member_by_id
 from geo import add_proximity
 
@@ -124,7 +124,7 @@ class AddSkipperProfile(Mutation):
         return AddSkipperProfile(ok=False)
       ok = True
       member['skipper'] = profile
-      put_augmented({ 'id': id, 'skipper': profile })
+      partial_update({ 'id': id, 'skipper': profile })
       return AddSkipperProfile(ok=ok, member=member)
 
 class AddCrewingProfile(Mutation):
@@ -142,7 +142,7 @@ class AddCrewingProfile(Mutation):
         return AddCrewingProfile(ok=False)
       ok = True
       member['crewing'] = profile
-      put_augmented({ 'id': id, 'crewing': profile })
+      partial_update({ 'id': id, 'crewing': profile })
       return AddCrewingProfile(ok=ok, member=member)
 
 class MyMutations(ObjectType):

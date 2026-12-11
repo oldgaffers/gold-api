@@ -50,27 +50,9 @@ def test_init(mock_resource):
     mock_resource.return_value.Table.assert_called_once_with('member_members')
     assert ddb_data.table is table
 
-
 @patch('gold_api.ddb_data.table')
 def test_partial_update_maps_fields(mock_table):
     ddb_data.partial_update({
-        'id': 559,
-        'year_joined': 2000,
-        'town': 'Town',
-    })
-
-    mock_table.update_item.assert_called_once_with(
-        Key={'ID': 559},
-        UpdateExpression='SET #f0=:var0,#f1=:var1',
-        ExpressionAttributeNames={'#f0': 'year_joined', '#f1': 'town'},
-        ExpressionAttributeValues={':var0': 2000, ':var1': 'Town'},
-        ReturnValues='UPDATED_NEW',
-    )
-
-
-@patch('gold_api.ddb_data.table')
-def test_put_augmented_uses_membership_and_maps_fields(mock_table):
-    ddb_data.put_augmented({
         'id': 559,
         'younger_member': True,
     })
@@ -85,14 +67,14 @@ def test_put_augmented_uses_membership_and_maps_fields(mock_table):
 
 
 @patch('gold_api.ddb_data.table')
-def test_put_augmented_scans_when_membership_is_missing(mock_table):
+def test_partial_update_scans_when_membership_is_missing(mock_table):
     mock_table.scan.return_value = {
         'Count': 1,
         'Items': [{'membership': 21}],
     }
     mock_table.update_item.return_value = {'Attributes': {'town': 'Town'}}
 
-    result = ddb_data.put_augmented({'id': 559, 'town': 'Town'})
+    result = ddb_data.partial_update({'id': 559, 'town': 'Town'})
 
     assert result == {'Attributes': {'town': 'Town'}}
     assert mock_table.update_item.call_args.kwargs['Key'] == {
