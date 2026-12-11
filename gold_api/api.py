@@ -8,6 +8,7 @@ from graphql import GraphQLError
 from ddb_data import put_augmented, get_total
 from ddb_data import get_all_members, get_members_by_list_of_memberno, get_members_by_list_of_id, get_member_by_id
 from geo import add_proximity
+from time import time
 
 def member_required(func):
     @wraps(func)
@@ -85,6 +86,7 @@ class Query(ObjectType):
 
     @member_required
     def resolve_members(root, info, **args):
+      print(args)
       k = list(args.keys())
       start = args.get('start', 0)
       size = args.get('size', 100000)
@@ -93,19 +95,28 @@ class Query(ObjectType):
       lng = args.get('lng', None)
       sortby = args.get('sortby', 'id')
       reverse = args.get('sortdir', 'asc') == 'desc'
+      t1 = time()
+      print(1, t1)
       if 'members' in k:
         total, members = get_members_by_list_of_memberno(args['members'])
       elif 'ids' in k:
         total, members = get_members_by_list_of_id(args['ids'])
       else:
         total, members = get_all_members()
+      t2 = time()
+      print(2, t2, t2-t1)
       k = [key for key in k if key not in extrakeys]
       for field in k:
         members = list(filter(lambda member: member[field] == args[field], members))
       members.sort(key=lambda x : x[sortby], reverse=reverse)
+      t3 = time()
+      print(3, t3, t3-t2)
       members = [m for m in members if f'{m[sortby]}' > after][start:start+size]
+      print(lat, lng)
       if lat is not None and lng is not None:
         members = add_proximity(members, lng, lat)
+      t4 = time()
+      print(4, t4-t3)
       return members
 
 class AddSkipperProfile(Mutation):

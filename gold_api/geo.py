@@ -46,6 +46,9 @@ def distance(ll, lng, lat):
 def addlatlng(members):
   for member in members:
     lat = member.get('lat', None)
+    lng = member.get('lng', None)
+    if lat is not None and lng is not None:
+      continue 
     if member['country'] in ['Eire', 'United Kingdom'] and len(member['postcode']) > 2 and lat is None:
       loc = osfind(member['postcode'].replace(' ', ''))
       if loc is not None:
@@ -54,7 +57,7 @@ def addlatlng(members):
         add_location(member, loc)
 
 def add_proximity(members, lng, lat):
-  addlatlng(members)
+  # addlatlng(members)
   m2 = []
   for member in members:
     d = distance(member, lng, lat)

@@ -93,7 +93,14 @@ def get_total():
 def queryOrScan(attr=None, values=[]):
     global table
     if len(values) == 1:
-        data = table.query(KeyConditionExpression=Key(attr).eq(values[0]))
+        kw = {'KeyConditionExpression': Key(attr).eq(values[0])}
+        if attr == 'membership':
+          kw['IndexName'] = 'member-id-index'
+        try:
+          data = table.query(**kw)
+        except Exception as e:
+          print(e)
+          raise e
         total = data['ScannedCount']
         items = data['Items']
     else:
@@ -101,17 +108,13 @@ def queryOrScan(attr=None, values=[]):
         if attr is not None:
            kw['FilterExpression'] = Attr(attr).is_in(values)
         data = table.scan(**kw)
-        more = True
         items = data['Items']
         total = data['ScannedCount']
-        while more:
-            if 'LastEvaluatedKey' in data:
-                kw['ExclusiveStartKey'] = data['LastEvaluatedKey']
-                data = table.scan(**kw)
-                items.extend(data['Items'])
-                total += data['ScannedCount']
-            else:
-                more = False
+        while 'LastEvaluatedKey' in data:
+          kw['ExclusiveStartKey'] = data['LastEvaluatedKey']
+          data = table.scan(**kw)
+          items.extend(data['Items'])
+          total += data['ScannedCount']
     return items, total
 
 def get_all_members():
@@ -123,11 +126,11 @@ def get_members_by_list_of_memberno(l):
   return total, mapData(items)
 
 def get_members_by_list_of_id(l):
-  items, total = queryOrScan()
-  items = [item for item in items if item['ID'] in l]
+  items, total = queryOrScan('ID', l)
   return len(items), mapData(items)
 
 def get_member_by_id(id):
+  print(id)
   total, items = get_members_by_list_of_id([id])
   if total > 0:
     return total, mapData(items)
