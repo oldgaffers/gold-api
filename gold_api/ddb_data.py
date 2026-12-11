@@ -49,11 +49,11 @@ def mapKey(k):
   return k
 
 def a(row):
-  try:
-    row['address'] = [row['address1'], row['address2'], row['address3']]
-  except:
-    print('error in address', row)
-  return row
+  r = {k: v for k,v in row.items() if not k.startswith('address')}
+  a = [v for k,v in row.items() if k.startswith('address')]
+  if len(a) > 0:
+   r['address'] = a
+  return r
 
 def mapData(data):
   return [{mapKey(k):mapValue(k, v) for (k,v) in a(row).items()} for row in data]
@@ -130,7 +130,6 @@ def get_members_by_list_of_id(l):
   return len(items), mapData(items)
 
 def get_member_by_id(id):
-  print(id)
   total, items = get_members_by_list_of_id([id])
   if total > 0:
     return total, mapData(items)
