@@ -132,14 +132,5 @@ def get_members_by_list_of_id(l):
 def get_member_by_id(id):
   total, items = get_members_by_list_of_id([id])
   if total > 0:
-    return total, mapData(items)
+    return items[0]
   return None
-
-def geoval(f):
-  return round(Decimal(f), 5)
-
-def add_location(item, loc):
-  lat = geoval(loc['lat'])
-  lng = geoval(loc['lng'])
-  membership = item.get('membership', item.get('member', None))
-  partial_update({ 'ID': item['id'], 'membership': membership, 'lat': lat, 'lng': lng })

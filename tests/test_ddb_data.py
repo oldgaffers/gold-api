@@ -125,7 +125,7 @@ def test_query_or_scan_query_and_paginated_scans(mock_table):
 
 
 @patch('gold_api.ddb_data.table')
-def test_member_accessors_and_location_update(mock_table):
+def test_member_accessors(mock_table):
     members = [
             {
                 'ID': 559,
@@ -137,7 +137,7 @@ def test_member_accessors_and_location_update(mock_table):
             {
                 'ID': 560,
                 'membership': 22,
-                'address1': '',
+                'address1': '1, West Wallaby Street',
                 'address2': '',
                 'address3': '',
             },
@@ -152,35 +152,33 @@ def test_member_accessors_and_location_update(mock_table):
     }
 
     assert ddb_data.get_total() == mock_table.item_count
-    assert ddb_data.get_all_members() == (2, [
+    total, items = ddb_data.get_all_members()
+    assert total == 2
+    assert items == [
         {
             'id': 559, 'member': 21, 'address': ['', '', ''],
         },
         {
-            'id': 560, 'member': 22, 'address': ['', '', ''],
+            'id': 560, 'member': 22, 'address': ['1, West Wallaby Street', '', ''],
         },
-    ])
+    ]
     assert ddb_data.get_members_by_list_of_memberno([21])[0] == 2
     mock_table.query.return_value = {
         'Items': [members[1]],
         'ScannedCount': 2,
     }
-    assert ddb_data.get_members_by_list_of_id([560]) == (1, [
+    total, items = ddb_data.get_members_by_list_of_id([560])
+    assert total == 1
+    assert items == [
         {
-            'id': 560, 'member': 22, 'address': ['', '', ''],
+            'id': 560, 'member': 22, 'address': ['1, West Wallaby Street', '', ''],
         },
-    ])
-    assert ddb_data.get_member_by_id(560)[0] == 1
+    ]
+    item = ddb_data.get_member_by_id(560)
+    assert item == { 'id': 560, 'member': 22, 'address': ['1, West Wallaby Street', '', ''] }
     mock_table.query.return_value = {
         'Items': [],
         'ScannedCount': 2,
     }
     assert ddb_data.get_member_by_id(999) is None
-    ddb_data.add_location(
-        {'id': 559, 'member': 21},
-        {'lat': 51.123456, 'lng': -1.123456},
-    )
 
-    assert mock_table.update_item.call_args.kwargs['Key'] == {
-        'ID': 559,
-    }
